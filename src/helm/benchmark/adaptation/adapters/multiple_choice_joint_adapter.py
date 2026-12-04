@@ -53,6 +53,13 @@ class MultipleChoiceJointAdapter(InContextLearningAdapter):
         )
         return prefix.replace(old_prefix_char, new_prefix_char)
 
+    def _get_example_label(self, instance: Instance) -> Optional[str]:
+        reference = instance.first_correct_reference
+        if reference is None:
+            return None
+        prefix_char = self.get_prefix_char(self.adapter_spec.reference_prefix)
+        return self.get_reference_prefix(prefix_char, instance.references.index(reference))
+
     def generate_requests(
         self, eval_instance: Instance, train_trial_index: int, training_instances: List[Instance]
     ) -> List[RequestState]:
