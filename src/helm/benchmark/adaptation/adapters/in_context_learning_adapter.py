@@ -118,6 +118,10 @@ class InContextLearningAdapter(Adapter, ABC):
         assert len(all_request_states) == len(request_states) * self.adapter_spec.num_trials
         return all_request_states
 
+    def _get_example_label(self, instance: Instance) -> Optional[str]:
+        reference = instance.first_correct_reference
+        return reference.output.text if reference is not None else None
+
     def sample_examples(
         self, all_train_instances: List[Instance], seed: int, sample_train: bool = True
     ) -> List[Instance]:
@@ -157,8 +161,9 @@ class InContextLearningAdapter(Adapter, ABC):
         unlabeled_instances: List[Instance] = []
         label_to_instances: Dict[str, List[Instance]] = defaultdict(list)
         for instance in all_train_instances:
-            if instance.first_correct_reference:
-                label_to_instances[instance.first_correct_reference.output.text].append(instance)
+            label = self._get_example_label(instance)
+            if label is not None:
+                label_to_instances[label].append(instance)
             else:
                 unlabeled_instances.append(instance)
 

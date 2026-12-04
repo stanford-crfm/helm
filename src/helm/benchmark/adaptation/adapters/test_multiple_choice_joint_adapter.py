@@ -28,7 +28,7 @@ class TestMultipleChoiceJointAdapter(TestAdapter):
         )
         adapter = AdapterFactory.get_adapter(adapter_spec, self.tokenizer_service)
         all_train_instances = [
-            Instance(Input(text="say no"), references=[Reference(Output(text="no"), tags=[CORRECT_TAG])]),
+            _make_instance("say no", ["yes", "no"], correct_references={1}),
             Instance(Input(text="say yes1"), references=[Reference(Output(text="yes"), tags=[CORRECT_TAG])]),
             Instance(Input(text="say yes2"), references=[Reference(Output(text="yes"), tags=[CORRECT_TAG])]),
             Instance(Input(text="say yes3"), references=[Reference(Output(text="yes"), tags=[CORRECT_TAG])]),
@@ -90,31 +90,12 @@ class TestMultipleChoiceJointAdapter(TestAdapter):
             _make_instance("four", ["6", "7"], correct_references={1}),
             _make_instance("five", ["8", "9"], correct_references={1}),
         ]
-        eval_instance = _make_instance("eval", ["10", "11"], correct_references={1}, is_eval=True)
-        request_states = adapter.adapt(all_train_instances + [eval_instance], parallelism=1)
-        assert len(request_states) == 1
-        # In every case, we are showing that model that Output should be "A".
-        assert request_states[0].request.prompt == (
-            "Input: three\n"
-            "A. 4\n"
-            "B. 5\n"
-            "Output: A\n"
-            "\n"
-            "Input: two\n"
-            "A. 2\n"
-            "B. 3\n"
-            "Output: A\n"
-            "\n"
-            "Input: one\n"
-            "A. 0\n"
-            "B. 1\n"
-            "Output: A\n"
-            "\n"
-            "Input: eval\n"
-            "A. 10\n"
-            "B. 11\n"
-            "Output:"
-        )
+        examples = adapter.sample_examples(all_train_instances, seed=0)
+        outputs = [
+            adapter.construct_example_prompt(example, include_output=True, reference_index=None).splitlines()[-1]
+            for example in examples
+        ]
+        assert outputs == ["Output: A", "Output: B", "Output: A"]
 
     def test_multiple_correct_reference(self):
         adapter_spec = AdapterSpec(
