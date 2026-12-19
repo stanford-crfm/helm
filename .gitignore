@@ -16,6 +16,7 @@ microsoft_client.lock
 *.log
 *.out
 *.jsonl
+!src/helm/benchmark/metrics/extractor_fixtures/*.jsonl
 nltk_data/
 
 # MechanicalTurkCritiqueClient
