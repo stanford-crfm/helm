@@ -11,7 +11,7 @@ from helm.benchmark.metrics.statistic import Stat
 
 def extract_answer(output_text: str) -> Optional[str]:
     """
-    Extracts the answer from the output text using two exact regex patterns.
+    Extract a multiple-choice answer, falling back to a boxed final option.
     Returns None if no valid answer is found.
 
     Args:
@@ -40,7 +40,12 @@ def extract_answer(output_text: str) -> Optional[str]:
     if match:
         return match.group(1)
 
-    # If no regex matches, return None
+    # Only accept a single terminal option, not a boxed intermediate result.
+    # If the box opens in inline math mode, require the closing dollar sign.
+    match = re.search(r"\b[Ff]inal answer is\s+(\$?)\\boxed\{([A-J])\}\1\.?\s*\Z", output_text)
+    if match:
+        return match.group(2)
+
     return None
 
 
