@@ -26,7 +26,7 @@ def extract_answer(output_text: str) -> Optional[str]:
         return match.group(1)
 
     # Second regex: Matches "answer: (A-J)" (e.g. "Answer: B" or "[answer: B]") with optional leading characters
-    match = re.search(r"\.*[aA]nswer:\s*\(?([A-J])\)?", output_text)
+    match = re.search(r"\.*[aA]nswer:\s*\(?([A-J])\b\)?", output_text)
     if match:
         return match.group(1)
 

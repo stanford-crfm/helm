@@ -17,5 +17,12 @@ def test_extract_answer_answer_colon_format():
     assert extract_answer("[answer: F]") == "F"
 
 
+def test_extract_answer_answer_colon_ignores_first_letter_of_a_word():
+    assert extract_answer("Answer: Because the evidence is inconclusive.") is None
+    assert extract_answer("Answer: After checking the options, I changed my mind.\nFinal answer: (C).") == "C"
+    assert extract_answer("Answer: J.") == "J"
+    assert extract_answer("Answer: (A)") == "A"
+
+
 def test_extract_answer_no_match():
     assert extract_answer("I am not sure.") is None
