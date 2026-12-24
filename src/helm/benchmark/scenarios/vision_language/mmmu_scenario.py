@@ -16,7 +16,7 @@ from helm.benchmark.scenarios.scenario import (
     ScenarioMetadata,
 )
 from helm.common.media_object import MediaObject, MultimediaObject
-from helm.common.general import ensure_directory_exists
+from helm.common.general import ensure_directory_exists, parse_list_of_strings
 
 
 class MMMUScenario(Scenario):
@@ -117,7 +117,7 @@ class MMMUScenario(Scenario):
                 continue
 
             question_template: str = row["question"]
-            options: List[str] = eval(row["options"])  # Convert the string to list of options
+            options: List[str] = parse_list_of_strings(row["options"])  # Convert the string to list of options
             answer: str = row["answer"]
 
             # Create the question. Questions can have text and images interleaved
