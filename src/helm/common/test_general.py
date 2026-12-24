@@ -11,6 +11,7 @@ from helm.common.general import (
     get_file_name,
     unique_simplification,
     is_url,
+    parse_list_of_strings,
 )
 
 
@@ -68,3 +69,14 @@ def test_get_file_name():
 def test_is_url():
     assert is_url("https://crfm.stanford.edu")
     assert not is_url("/some/path")
+
+
+def test_parse_list_of_strings():
+    assert parse_list_of_strings("['A', 'B', 'C']") == ["A", "B", "C"]
+    assert parse_list_of_strings("[]") == []
+    with pytest.raises(ValueError):
+        parse_list_of_strings("__import__('os').getcwd()")
+    with pytest.raises(ValueError):
+        parse_list_of_strings("[1, 2]")
+    with pytest.raises(ValueError):
+        parse_list_of_strings("'not a list'")

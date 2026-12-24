@@ -1,3 +1,4 @@
+import ast
 import gzip
 import shutil
 from filelock import FileLock
@@ -356,3 +357,15 @@ def assert_is_str_list(val: Any) -> List[str]:
 def assert_present(val: Optional[InT]) -> InT:
     assert val is not None
     return val
+
+
+def parse_list_of_strings(text: str) -> List[str]:
+    """Parse a string such as "['a', 'b']" into a list of strings.
+
+    Uses ast.literal_eval instead of eval so that dataset fields are never run as code.
+    Raises ValueError if the text is not a Python literal list of strings.
+    """
+    value = ast.literal_eval(text)
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise ValueError(f"Expected a list of strings, got: {text!r}")
+    return value

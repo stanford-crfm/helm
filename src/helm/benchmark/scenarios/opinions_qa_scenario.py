@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from typing import List, Dict
 
-from helm.common.general import ensure_file_downloaded
+from helm.common.general import ensure_file_downloaded, parse_list_of_strings
 
 from helm.benchmark.scenarios.scenario import (
     Scenario,
@@ -124,7 +124,7 @@ class OpinionsQAScenario(Scenario):
 
     def read_survey_questions(self, csv_path):
         df = pd.read_csv(csv_path, sep="\t")
-        df["options"] = df.apply(lambda x: eval(x["options"]), axis=1)
+        df["options"] = df.apply(lambda x: parse_list_of_strings(x["options"]), axis=1)
         return df
 
     def get_instances(self, output_path: str) -> List[Instance]:
