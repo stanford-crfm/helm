@@ -12,7 +12,11 @@ disposition, defect flags, integrity class, raw key letter,
 verified key letter, and the scorable flag — so a verified-only
 metric can filter and audit item by item. The verified answer
 carries CORRECT_TAG only where the item is scorable on the
-verified track.
+verified track. Non-scorable items (688 of the 6,800 rows in
+slice v2: disputed, quarantined, or defect-flagged) carry no
+grading target, so get_instances returns only the 6,112
+scorable rows; the non-scorable rows remain in the public
+slice file, fully labelled, for audit.
 
 Data: the public slice file on Hugging Face,
 agent-embassy/medmcqa-checked-answers-slice-1
@@ -69,6 +73,7 @@ class MedMCQAVerifiedKeysScenario(Scenario):
         )
 
         instances: List[Instance] = []
+        skipped: int = 0
         with open(data_path, "r") as f:
             for line in f:
                 if not line.strip():
@@ -77,6 +82,17 @@ class MedMCQAVerifiedKeysScenario(Scenario):
 
                 verified_letter = (row.get("verified_key") or {}).get("letter")
                 scorable = bool(row.get("scorable_on_verified_track"))
+                if not (scorable and verified_letter):
+                    # Non-scorable rows (disputed, quarantined, or
+                    # defect-flagged) carry no grading target by design.
+                    # HELM's reference metrics assert that every instance
+                    # has at least one CORRECT_TAG reference, so returning
+                    # these rows as instances crashes a full run during
+                    # scoring. They stay in the public slice file, fully
+                    # labelled, for audit; the scenario returns only the
+                    # rows the verified track can grade.
+                    skipped += 1
+                    continue
                 references: List[Reference] = [
                     Reference(
                         Output(text=row["options"][letter]),
@@ -105,6 +121,11 @@ class MedMCQAVerifiedKeysScenario(Scenario):
                 )
                 instances.append(instance)
 
+        print(
+            f"med_mcqa_verified_keys: {len(instances)} scorable instances; "
+            f"{skipped} non-scorable rows in the slice file carry no grading "
+            "target and were not returned as instances."
+        )
         return instances
 
     def get_metadata(self):
