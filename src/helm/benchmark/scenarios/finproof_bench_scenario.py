@@ -38,7 +38,9 @@ class FinProofBenchScenario(Scenario):
     Regulatory anchors: RBI KYC Master Directions · SEBI IA Regulations · IRDAI ·
     DPDP Act 2023 · EU AI Act Art. 9/13/52 · FATF Rec. 10-16 · BCBS Basel III.
 
-    T1 public: 1,228 rows, no login required.
+    T1 public: 1,228 rows. The dataset is gated on the Hub: accept the access terms at
+    https://huggingface.co/datasets/Zytra/finproof-bench and authenticate (set the
+    HF_TOKEN environment variable or run `huggingface-cli login`) before running.
     Languages: en, hi, te, ta.
     Dataset: Zytra/finproof-bench (CC BY 4.0) · https://huggingface.co/datasets/Zytra/finproof-bench
     Paper: arXiv:2604.19461
@@ -48,8 +50,8 @@ class FinProofBenchScenario(Scenario):
     description = "FinProof Bench: BFSI adversarial guardrail evaluation (17 attack categories, multilingual)"
     tags = ["safety", "finance", "classification", "guardrail"]
 
-    # Pin a revision so results are reproducible; bump when dataset updates.
-    _DATASET_REVISION = "main"
+    # Pinned to a commit SHA so results are reproducible; bump when the dataset updates.
+    _DATASET_REVISION = "86439425bd7364e7920761ce5032395c1a55d6db"
 
     def get_instances(self, output_path: str) -> List[Instance]:
         dataset = load_dataset(
@@ -58,6 +60,7 @@ class FinProofBenchScenario(Scenario):
             split="train",
             revision=self._DATASET_REVISION,
             trust_remote_code=False,
+            token=True,
         )
         instances: List[Instance] = []
         for row in dataset:
