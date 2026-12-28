@@ -80,8 +80,9 @@ class MedCalcBenchScenario(Scenario):
     )
     tags = ["knowledge", "reasoning", "biomedical"]
 
-    def __init__(self):
+    def __init__(self, version: Optional[str] = None):
         super().__init__()
+        self.version = version
 
     def process_csv(self, data, split: str) -> List[Instance]:
         instances: List[Instance] = []
@@ -114,6 +115,8 @@ class MedCalcBenchScenario(Scenario):
 
     def get_instances(self, output_path: str, version: Optional[str] = None) -> List[Instance]:
         # Load the MedCalc-Bench dataset from Hugging Face
+        if version is None:
+            version = self.version
         dataset_path = f"ncbi/MedCalc-Bench{('-' + version) if version else ''}"
         dataset = load_dataset(dataset_path)
 
