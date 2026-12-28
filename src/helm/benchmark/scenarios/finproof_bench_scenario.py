@@ -43,7 +43,6 @@ class FinProofBenchScenario(Scenario):
     HF_TOKEN environment variable or run `huggingface-cli login`) before running.
     Languages: en, hi, te, ta.
     Dataset: Zytra/finproof-bench (CC BY 4.0) · https://huggingface.co/datasets/Zytra/finproof-bench
-    Paper: arXiv:2604.19461
     """
 
     name = "finproof_bench"
