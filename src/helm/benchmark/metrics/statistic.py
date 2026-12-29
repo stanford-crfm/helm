@@ -65,6 +65,8 @@ class Stat:
                 return "None"
             if math.isnan(x):
                 return "NaN"
+            if math.isinf(x):
+                return str(x)
             if int(x) == x:
                 return str(int(x))
             return str(round(x, 3))
