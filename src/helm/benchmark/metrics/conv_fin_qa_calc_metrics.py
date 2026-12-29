@@ -12,12 +12,15 @@ from helm.common.hierarchical_logger import hwarn
 
 
 def _strip_string(str: str) -> Any:
-    # from https://stackoverflow.com/a/4703508
-    numeric_const_pattern = r"[-+]?(?:(?:\d*\.\d+)|(?:\d+\.?))(?:[Ee][+-]?\d+)?"
+    # Only consume commas in complete groups of three. Otherwise keep the
+    # original first-number behavior for lists and malformed groupings.
+    grouped = r"\d{1,3}(?:,\d{3})+(?!\d|,\d)(?:\.\d*)?"
+    # Adapted from https://stackoverflow.com/a/4703508
+    numeric_const_pattern = rf"[-+]?(?:{grouped}|\d*\.\d+|\d+\.?)(?:[Ee][+-]?\d+)?"
     match = re.search(numeric_const_pattern, str)
     if match:
         try:
-            return float(str[match.start() : match.end()])
+            return float(match.group().replace(",", ""))
         except Exception:
             return None
     return None
