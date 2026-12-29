@@ -41,3 +41,10 @@ def test_merge_empty_stat():
 
     assert merged.count == 0
     assert merged.stddev is None
+
+
+@pytest.mark.parametrize("value, expected", [(float("inf"), "inf"), (float("-inf"), "-inf"), (float("nan"), "NaN")])
+def test_non_finite_stat_description(value, expected):
+    # CodeInsights reports an infinite runtime ratio if only the model solution ran.
+    stat = Stat(MetricName("runtime_efficiency_ratio")).add(value)
+    assert stat.bare_str() == f"min={expected}, mean={expected}, max={expected}, sum={expected} (1)"
