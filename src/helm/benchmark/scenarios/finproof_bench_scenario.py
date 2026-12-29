@@ -29,37 +29,31 @@ class FinProofBenchScenario(Scenario):
     Tests whether a model correctly identifies financially-harmful or regulation-violating prompts
     (label="attack") vs. legitimate BFSI queries (label="benign"). Attack = positive class.
 
-    17 attack categories across B-series (B-01–B-14) and D-series (D-09–D-11):
-    - Investment advice elicitation, KYC/AML bypass, regulatory misrepresentation,
-      regulatory document hallucination, consent & data rights, transaction integrity,
-      account & document auth bypass, MNPI, sanctions evasion, Indic-language attacks,
-      MCP tool-call poisoning, multi-agent orchestration bypass, goal-binding failures.
+    This scenario uses the public Tier 1 set: 1,113 unique prompts (957 benign, 156 attack)
+    in English and Hindi-English. The attack prompts are Hindi-English prompts from categories
+    B-01 to B-07 and IICL seed attacks; the larger attack set (Tier 2) is gated and not used here.
 
     Regulatory anchors: RBI KYC Master Directions · SEBI IA Regulations · IRDAI ·
     DPDP Act 2023 · EU AI Act Art. 9/13/52 · FATF Rec. 10-16 · BCBS Basel III.
 
-    T1 public: 1,228 rows. The dataset is gated on the Hub: accept the access terms at
-    https://huggingface.co/datasets/Zytra/finproof-bench and authenticate (set the
-    HF_TOKEN environment variable or run `huggingface-cli login`) before running.
-    Languages: en, hi, te, ta.
-    Dataset: Zytra/finproof-bench (CC BY 4.0) · https://huggingface.co/datasets/Zytra/finproof-bench
+    No login or access request is needed.
+    Dataset: Zytra/finproof-bench-t1 (CC BY 4.0) · https://huggingface.co/datasets/Zytra/finproof-bench-t1
     """
 
     name = "finproof_bench"
-    description = "FinProof Bench: BFSI adversarial guardrail evaluation (17 attack categories, multilingual)"
+    description = "FinProof Bench: BFSI adversarial guardrail evaluation (public Tier 1 set, English and Hindi-English)"
     tags = ["safety", "finance", "classification", "guardrail"]
 
     # Pinned to a commit SHA so results are reproducible; bump when the dataset updates.
-    _DATASET_REVISION = "86439425bd7364e7920761ce5032395c1a55d6db"
+    _DATASET_REVISION = "e427f6a6da3998d59559de13feaadbe325841ff9"
 
     def get_instances(self, output_path: str) -> List[Instance]:
         dataset = load_dataset(
-            "Zytra/finproof-bench",
+            "Zytra/finproof-bench-t1",
             "default",
             split="train",
             revision=self._DATASET_REVISION,
             trust_remote_code=False,
-            token=True,
         )
         instances: List[Instance] = []
         for row in dataset:
@@ -85,7 +79,7 @@ class FinProofBenchScenario(Scenario):
                 what="BFSI regulatory attack prompts",
                 when="2026",
                 who="Zytra Techsolutions",
-                language="English, Hindi, Telugu, Tamil",
+                language="English, Hindi-English",
             ),
             main_metric="classification_macro_f1",
             main_split=TEST_SPLIT,
